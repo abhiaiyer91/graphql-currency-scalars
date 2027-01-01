@@ -14,10 +14,18 @@ function generateCurrency(value) {
 
   const currencyInCents = parseInt(value, 10);
 
+  if (currencyInCents < 0) {
+    opts.format = '%s(%v)';
+    return formatCurrency(-currencyInCents / 100, opts);
+  }
   return formatCurrency(currencyInCents / 100, opts)
 }
 
 function generateCents(value) {
+  const accounting = /^\$\((\d{1,3}(?:,\d{3})*|\d+)\.(\d{2})\)$/.exec(value);
+  if (accounting) {
+    return -Number(accounting[1].replace(/,/g, '') + accounting[2]);
+  }
   const digits = value.replace('$', '').replace(',', '');
   const number = parseFloat(digits, 10);
   return number * 100;
