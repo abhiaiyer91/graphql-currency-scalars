@@ -32,6 +32,13 @@ const createGraphQLSchema = (queryResolver, mutationResolver = noop) => {
 };
 
 describe('USCurrency', () => {
+  it('round trips negative cents using parentheses', () => {
+    expect(USCurrency.serialize(-123456)).to.equal('$(1,234.56)');
+    expect(USCurrency.parseValue('$(1,234.56)')).to.equal(-123456);
+    expect(USCurrency.parseValue('$-1.25')).to.equal(-125);
+    expect(USCurrency.parseLiteral({ kind: 'StringValue', value: '$(0.01)' })).to.equal(-1);
+  });
+
   it('should fail serializing', () => {
     const value = 'invalid';
     const schema = createGraphQLSchema(() => {
